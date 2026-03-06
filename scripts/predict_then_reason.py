@@ -28,9 +28,11 @@ def generate_futures(before_video, n_futures, output_dir, checkpoint_dir, use_te
         distilled_ckpt = os.path.join(checkpoint_dir, "base/distilled/575edf0f-d973-4c74-b52c-69929a08d0a5_ema_bf16.pt")
         dit_path = base_ckpt if os.path.exists(base_ckpt) else distilled_ckpt
         print(f"  Using checkpoint: {os.path.basename(dit_path)}")
+        predict2_python = os.environ.get("PREDICT2_PYTHON", "python")
+        predict2_script = os.environ.get("PREDICT2_SCRIPT", "Cosmos-Predict2/examples/video2world.py")
         cmd = [
-            "/home/sra/miniconda3/envs/cosmos-predict/bin/python",
-            "/home/sra/triton/Cosmos-Predict2/examples/video2world.py",
+            predict2_python,
+            predict2_script,
             "--dit_path", dit_path,
             "--input_path", before_video,
             "--prompt", "Continue this physical scenario naturally. Show what happens next with the tools and hands.",
@@ -46,7 +48,8 @@ def generate_futures(before_video, n_futures, output_dir, checkpoint_dir, use_te
         ]
         print(f"  Generating future {i+1}/{n_futures}...")
         env = os.environ.copy()
-        env["COSMOS_PREDICT2_ARGS"] = "--checkpoints /home/sra/models"
+        checkpoints_dir = os.environ.get("COSMOS_CHECKPOINTS_DIR", "checkpoints")
+        env["COSMOS_PREDICT2_ARGS"] = f"--checkpoints {checkpoints_dir}"
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=600, env=env)
         if result.returncode == 0 and os.path.exists(out_path):
             futures.append(out_path)
