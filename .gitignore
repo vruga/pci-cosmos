@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pth
+*.safetensors
+*.bin
+*.pt
+outputs/futures_*/
+*.yaml
+*.mp4
+.env
